@@ -1,21 +1,22 @@
 # HVL Popup Card
 
-A custom Home Assistant Lovelace card that triggers a pop-up modal based on an entity state or numerical threshold (with anti-spam hysteresis), supporting text, entity states, and live camera streams.
+A custom Home Assistant Lovelace card that triggers a pop-up modal based on one or multiple entity states or numerical thresholds (with anti-spam hysteresis), supporting text, entity states, and live camera streams.
 
-## What's New in v2.0.0
+## What's New in v3.0.0
 
-* **Inline Card Preview (`show_card_preview`):** Render a static, inline preview of the popup directly on your dashboard without triggering live button actions.
-* **Live Visual Styling in Preview:** Displays the configured card background, text color, border radius, typography, content (text, entity state, or camera stream), and button grid.
-* **Responsive Preview Layout:** Automatically centers the inline preview card and scales cleanly across desktop and narrower dashboard columns.
+- **Multi-Trigger Architecture (`triggers`):** Configure multiple trigger entities within a single popup card, each with its own trigger condition, threshold, or target state.
+- **Internationalization (i18n):** Automatic localization based on your Home Assistant user language (`en`, `nl`, with fallback support) across the card and visual editor.
+- **Redesigned Visual Editor:** Organized into clear tabs (**General**, **Triggers**, **Appearance**, and **Help**) with live entity friendly names and states in the trigger list and dashboard edit placeholder.
+- **Improved Tablet & Mobile Modal Layout:** Stabilized modal sizing and overflow handling so popups open consistently on tablets and phones without layout shifts or horizontal scrollbars.
 
 ## Features
 
-* **Flexible Triggers:** Open a popup automatically on a specific entity state or numerical threshold with built-in hysteresis to prevent repeated triggers.
-* **Multiple Content Modes:** Display custom popup text, an entity's current translated state, or a live `<ha-camera-stream>` feed.
-* **Inline Card Preview:** Toggle `show_card_preview` in the visual editor to inspect your popup styling directly on the dashboard.
-* **Custom Action Buttons:** Includes a **Close** button plus up to two configurable additional entity actions (`additional_action_01` and `additional_action_02`).
-* **Auto-Close Timer:** Optional countdown bar that automatically closes the modal after a set number of seconds.
-* **Full Visual Editor:** Configure triggers, target entities, colors, typography, and preview visibility through the Home Assistant UI.
+- **Flexible Multi-Triggers:** Open a popup automatically when any configured entity matches a specific state or crosses a numerical threshold, with built-in hysteresis to prevent repeated triggers.
+- **Multiple Content Modes:** Display custom popup text, an entity's current translated state, or a live `<ha-camera-stream>` feed.
+- **Inline Card Preview:** Toggle `show_card_preview` in the visual editor to inspect your popup styling directly on the dashboard.
+- **Custom Action Buttons:** Includes a **Close** button plus up to two configurable additional entity actions (`additional_action_01` and `additional_action_02`).
+- **Auto-Close Timer:** Optional countdown bar at the bottom of the modal that automatically closes the popup after a set number of seconds.
+- **Localized Visual Editor:** Configure triggers, target entities, colors, typography, and preview visibility through the Home Assistant UI in your preferred language.
 
 ## Installation
 
@@ -36,7 +37,7 @@ A custom Home Assistant Lovelace card that triggers a pop-up modal based on an e
 | :--- | :--- | :--- | :--- |
 | `type` | `string` | **Required** | `custom:hvl-popup-card` |
 | `title` | `string` | `Title Popup` | Header title shown at the top of the popup and inline preview. |
-| `trigger_entity` | `string` | Optional | Entity ID monitored to trigger the popup automatically. |
+| `triggers` | `list` | `[]` | List of trigger objects (`entity`, `state` / threshold condition) monitored to open the popup automatically. |
 | `popup_entity` | `string` | Optional | Entity ID whose state or live camera stream (`camera.*`) is shown inside the popup. |
 | `popup_text` | `string` | Optional | Custom text message (up to 250 characters). Overrides `popup_entity` when set. |
 | `show_card_preview` | `boolean` | `false` | Displays a static, non-interactive inline preview of the popup card directly on the dashboard. |
@@ -53,12 +54,18 @@ A custom Home Assistant Lovelace card that triggers a pop-up modal based on an e
 | `border_radius` | `string` | `14px` | Corner radius of the popup card and inline preview. |
 | `font_family` | `string` | `inherit` | Custom CSS font family for the popup. |
 
+> **Note:** Legacy configurations using a single `trigger_entity` remain compatible and can be migrated to the `triggers` array via the visual editor.
+
 ## Example YAML
 
 ```yaml
 type: custom:hvl-popup-card
 title: Front Door Camera
-trigger_entity: binary_sensor.front_door_contact
+triggers:
+  - entity: binary_sensor.front_door_contact
+    state: "on"
+  - entity: binary_sensor.front_door_motion
+    state: "on"
 popup_entity: camera.front_door
 show_card_preview: false
 auto_close: 30
@@ -69,3 +76,4 @@ text_color: "#ffffff"
 button_bg_color: "#03a9f4"
 button_text_color: "#ffffff"
 border_radius: 14px
+```
